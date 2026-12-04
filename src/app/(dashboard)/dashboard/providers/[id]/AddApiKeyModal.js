@@ -382,11 +382,11 @@ export default function AddApiKeyModal({ isOpen, provider, providerName, isCompa
         )}
         {isCompatible && (
           <Input
-            label="Quota Tracker Link (optional)"
-            type="url"
+            label="Quota Tracker Link(s) (optional)"
+            type="text"
             value={formData.quotaShareUrl}
             onChange={(e) => setFormData({ ...formData, quotaShareUrl: e.target.value })}
-            placeholder="https://host/share/c/<token>"
+            placeholder="https://host/share/c/<token>, https://host/share/c/<token2>"
           />
         )}
         {isOllamaLocal && (

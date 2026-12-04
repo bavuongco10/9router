@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { QUOTA_SHARE_URL_RE } from "open-sse/services/usage.js";
+import { isValidShareUrls } from "open-sse/services/usage.js";
 import {
   getProviderConnections,
   createProviderConnection,
@@ -165,8 +165,8 @@ export async function POST(request) {
     }
 
     const quotaShareUrl = typeof body.quotaShareUrl === "string" ? body.quotaShareUrl.trim() : "";
-    if (quotaShareUrl && !QUOTA_SHARE_URL_RE.test(quotaShareUrl)) {
-      return NextResponse.json({ error: "Quota tracker link must look like https://host/share/c/<token>" }, { status: 400 });
+    if (quotaShareUrl && !isValidShareUrls(quotaShareUrl)) {
+      return NextResponse.json({ error: "Quota tracker link must look like https://host/share/c/<token> (separate multiple links with spaces/commas)" }, { status: 400 });
     }
 
     const mergedProviderSpecificData = {

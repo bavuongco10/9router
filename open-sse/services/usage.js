@@ -100,7 +100,7 @@ export async function getUsageForProvider(connection, proxyOptions = null, optio
   };
 
   if (providerSpecificData?.quotaShareUrl) {
-    return getShareLinkUsage(providerSpecificData.quotaShareUrl, proxyOptions);
+    return getShareLinksUsage(providerSpecificData.quotaShareUrl, proxyOptions);
   }
 
   const handler = USAGE_HANDLERS[provider];
@@ -123,6 +123,24 @@ export async function getUsageForProvider(connection, proxyOptions = null, optio
 // ponytail: only this share-link shape is supported; add a per-format adapter if another host differs.
 export const QUOTA_SHARE_URL_RE = /^https?:\/\/.+\/share\/c\/[^/]+$/;
 
+// One connection may track several accounts: links separated by whitespace/commas.
+export const splitShareUrls = (s) => String(s || "").split(/[\s,]+/).filter(Boolean);
+export const isValidShareUrls = (s) => splitShareUrls(s).every((u) => QUOTA_SHARE_URL_RE.test(u));
+
+async function getShareLinksUsage(value, proxyOptions) {
+  const urls = splitShareUrls(value);
+  if (urls.length === 1) return getShareLinkUsage(urls[0], proxyOptions);
+  const results = await Promise.all(urls.map((u) => getShareLinkUsage(u, proxyOptions)));
+  const quotas = {};
+  const errors = [];
+  results.forEach((r, i) => {
+    if (!r.quotas) return errors.push(`link ${i + 1}: ${r.message}`);
+    for (const [k, q] of Object.entries(r.quotas)) quotas[`${r.name || `link ${i + 1}`} · ${k}`] = q;
+  });
+  if (!Object.keys(quotas).length) return { message: errors.join("; ") };
+  return { plan: results.find((r) => r.plan)?.plan || null, tier: results.find((r) => r.tier)?.tier || null, quotas, ...(errors.length ? { message: errors.join("; ") } : {}) };
+}
+
 async function getShareLinkUsage(shareUrl, proxyOptions) {
   const apiUrl = shareUrl.replace("/share/c/", "/api/public/connections/");
   const res = await proxyAwareFetch(apiUrl, { cache: "no-store" }, proxyOptions);
@@ -140,5 +158,5 @@ async function getShareLinkUsage(shareUrl, proxyOptions) {
       unlimited: !!w.unlimited,
     };
   }
-  return { plan: data.plan || null, tier: data.tierLabel || null, quotas };
+  return { name: data.name || null, plan: data.plan || null, tier: data.tierLabel || null, quotas };
 }
