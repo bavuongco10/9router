@@ -1,6 +1,7 @@
 import { detectFormat, getTargetFormat, resolveTransport } from "../services/provider.js";
 import { translateRequest } from "../translator/index.js";
 import { scrubStaleThinkingBlocks } from "../translator/formats/claude.js";
+import { AntigravityInlineDataError } from "../translator/errors.js";
 import { applyThinking, extractThinking, stripThinkingSuffix } from "../translator/concerns/thinkingUnified.js";
 import { FORMATS } from "../translator/formats.js";
 import { normalizeClaudePassthrough, anchorClaudeCache } from "../translator/formats/claude.js";
@@ -218,11 +219,12 @@ export async function handleChatCore({ body, modelInfo, credentials, log, onCred
       }
     }
     // Normalize newer Cowork/CC beta shapes (adaptive thinking, mid-conversation system) the API rejects
-    if (clientTool === "claude") normalizeClaudePassthrough(translatedBody, translatedBody.model);
+    if (clientTool === "claude") normalizeClaudePassthrough(translatedBody, translatedBody.model, provider);
   } else {
     try {
       translatedBody = translateRequest(sourceFormat, targetFormat, upstreamModel, body, stream, credentials, provider, reqLogger, stripList, connectionId, clientTool);
     } catch (err) {
+      if (err instanceof AntigravityInlineDataError) return createErrorResult(HTTP_STATUS.BAD_REQUEST, err.message);
       // Fail-loud on unknown Anthropic typed tools (T6). Translators throw
       // `UNSUPPORTED_TOOL_TYPE: <type>` instead of silently emitting a
       // schemaless tool spec; classify into a 422 with the Anthropic error
@@ -423,6 +425,7 @@ export async function handleChatCore({ body, modelInfo, credentials, log, onCred
       model,
       body: translatedBody,
       stream,
+      clientRequestedStreaming,
       credentials,
       providerSessionId: sessionSeed,
       clientTool,
@@ -492,6 +495,7 @@ export async function handleChatCore({ body, modelInfo, credentials, log, onCred
             model,
             body: translatedBody,
             stream,
+            clientRequestedStreaming,
             credentials,
             providerSessionId: sessionSeed,
             clientTool,

@@ -130,7 +130,7 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
                     Could not read Cursor database automatically.
                   </p>
                 </div>
-                <p className="text-xs text-amber-700 dark:text-amber-300">
+                <p className="text-xs text-amber-600 dark:text-amber-300">
                   Make sure Cursor IDE has been opened at least once, then click <strong>Retry</strong>. If the problem persists, paste your tokens manually below.
                 </p>
                 <Button onClick={runAutoDetect} variant="outline" fullWidth>
@@ -212,5 +212,5 @@ CursorAuthModal.propTypes = {
   // Accepted for parity with OAuthModal so the re-authorize state can be
   // passed from the parent; Cursor's import endpoints currently always
   // create a fresh row, so the value is intentionally unused for now.
-  connectionId: PropTypes.string,
+  reconnectConnectionId: PropTypes.string,
 };

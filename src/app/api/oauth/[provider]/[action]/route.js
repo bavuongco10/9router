@@ -7,41 +7,11 @@ import {
   requestDeviceCode,
   pollForToken
 } from "@/lib/oauth/providers";
-import { createProviderConnection, updateProviderConnection, getProviderConnectionById } from "@/models";
+import { createProviderConnection, getProviderConnectionById, updateProviderConnection } from "@/models";
 import { getProviderConnections } from "@/lib/localDb";
 import { requestLease, requestStatus, resolveLeaseEndpoint, resolveMcodeDataDir, AuthLeaseError } from "open-sse/services/minimaxCodeLease.js";
 import { readDesktopPassToken } from "open-sse/shared/mimoAccount.js";
 
-// Re-authorize path: refresh the tokens on an existing connection instead of
-// inserting a duplicate. Email-based dedup in createProviderConnection isn't
-// reliable across providers (qoder synthesizes one, several don't return any),
-// so the client explicitly hands us the connection ID it wants to refresh.
-async function applyReauthorize(connectionId, provider, tokenData) {
-  const existing = await getProviderConnectionById(connectionId);
-  if (!existing) return null;
-  if (existing.provider !== provider) return null;
-
-  const mergedProviderSpecific = {
-    ...(existing.providerSpecificData || {}),
-    ...(tokenData.providerSpecificData || {}),
-  };
-  const expiresAt = tokenData.expiresIn
-    ? new Date(Date.now() + tokenData.expiresIn * 1000).toISOString()
-    : null;
-
-  const updateData = {
-    ...tokenData,
-    authType: "oauth",
-    providerSpecificData: mergedProviderSpecific,
-    expiresAt,
-    testStatus: "active",
-    // Clear stale failure state so the row immediately reflects the new auth.
-    lastError: null,
-    lastErrorType: null,
-    lastErrorAt: null,
-  };
-  return updateProviderConnection(connectionId, updateData);
-}
 import {
   startCodexProxy,
   stopCodexProxy,
@@ -114,6 +84,32 @@ async function completeXaiManualCode(code, state) {
     stopXaiProxy();
     throw err;
   }
+}
+
+// Reconnect: write the fresh tokens onto an existing connection instead of creating one,
+// so its id, name, priority, isActive and settings (proxy, etc.) survive a re-login.
+async function saveOAuthConnection(provider, data, reconnectConnectionId) {
+  if (!reconnectConnectionId) return createProviderConnection(data);
+  const existing = await getProviderConnectionById(String(reconnectConnectionId));
+  if (!existing || existing.provider !== provider) {
+    const err = new Error("Connection to reconnect not found for this provider");
+    err.code = "RECONNECT_NOT_FOUND";
+    throw err;
+  }
+  const { name, priority, isActive, providerSpecificData, expiresAt, ...tokenFields } = data;
+  // Drop empty values so a provider that omits e.g. email doesn't blank the stored one.
+  const fresh = Object.fromEntries(Object.entries(tokenFields).filter(([, v]) => v != null));
+  return updateProviderConnection(existing.id, {
+    ...fresh,
+    expiresAt,
+    // Clear stale failure state so the row immediately reflects the new auth.
+    lastError: null,
+    lastErrorType: null,
+    lastErrorAt: null,
+    ...(providerSpecificData
+      ? { providerSpecificData: { ...(existing.providerSpecificData || {}), ...providerSpecificData } }
+      : {}),
+  });
 }
 
 /**
@@ -301,6 +297,8 @@ export async function GET(request, { params }) {
         "muse",
         "glm",
         "nous",
+        "opencode-go",
+        "opencode-zen",
       ];
       let deviceData;
       if (noPkceDeviceProviders.includes(provider)) {
@@ -406,7 +404,7 @@ export async function POST(request, { params }) {
     }
 
     if (action === "exchange") {
-      const { code, redirectUri, codeVerifier, state, meta, systemId, connectionId } = body;
+      const { code, redirectUri, codeVerifier, state, meta, systemId, reconnectConnectionId } = body;
 
       // Xiaomi MiMo: no token exchange needed — the callback already decrypted the sk.
       // Just read the session result and create the connection.
@@ -559,21 +557,15 @@ export async function POST(request, { params }) {
       });
 
       // Save to database
-      let connection;
-      if (connectionId) {
-        connection = await applyReauthorize(connectionId, provider, tokenData);
-      }
-      if (!connection) {
-        connection = await createProviderConnection({
-          provider,
-          authType: "oauth",
-          ...tokenData,
-          expiresAt: tokenData.expiresIn
-            ? new Date(Date.now() + tokenData.expiresIn * 1000).toISOString()
-            : null,
-          testStatus: "active",
-        });
-      }
+      const connection = await saveOAuthConnection(provider, {
+        provider,
+        authType: "oauth",
+        ...tokenData,
+        expiresAt: tokenData.expiresIn 
+          ? new Date(Date.now() + tokenData.expiresIn * 1000).toISOString() 
+          : null,
+        testStatus: "active",
+      }, reconnectConnectionId);
 
       return NextResponse.json({ 
         success: true, 
@@ -587,14 +579,14 @@ export async function POST(request, { params }) {
     }
 
     if (action === "poll") {
-      const { deviceCode, codeVerifier, extraData, connectionId } = body;
+      const { deviceCode, codeVerifier, extraData, reconnectConnectionId } = body;
 
       if (!deviceCode) {
         return NextResponse.json({ error: "Missing device code" }, { status: 400 });
       }
 
       // Providers that don't use PKCE for device code
-      const noPkceProviders = ["github", "kimi", "kimi-coding", "kilocode", "codebuddy-cn", "codebuddy-intl", "glm", "nous"];
+      const noPkceProviders = ["github", "kimi", "kimi-coding", "kilocode", "codebuddy-cn", "codebuddy-intl", "glm", "nous", "opencode-go", "opencode-zen"];
       let result;
       if (noPkceProviders.includes(provider)) {
         // kimi needs extraData._kimiDeviceId for stable X-Msh-Device-Id (CLIProxyAPI parity)
@@ -621,21 +613,15 @@ export async function POST(request, { params }) {
       if (result.success) {
         // Save to database (legacy kimi-coding OAuth → dual-auth kimi)
         const providerId = provider === "kimi-coding" ? "kimi" : provider;
-        let connection;
-        if (connectionId) {
-          connection = await applyReauthorize(connectionId, providerId, result.tokens);
-        }
-        if (!connection) {
-          connection = await createProviderConnection({
-            provider: providerId,
-            authType: "oauth",
-            ...result.tokens,
-            expiresAt: result.tokens.expiresIn
-              ? new Date(Date.now() + result.tokens.expiresIn * 1000).toISOString()
-              : null,
-            testStatus: "active",
-          });
-        }
+        const connection = await saveOAuthConnection(providerId, {
+          provider: providerId,
+          authType: "oauth",
+          ...result.tokens,
+          expiresAt: result.tokens.expiresIn 
+            ? new Date(Date.now() + result.tokens.expiresIn * 1000).toISOString() 
+            : null,
+          testStatus: "active",
+        }, reconnectConnectionId);
 
         return NextResponse.json({
           success: true,
@@ -671,6 +657,6 @@ export async function POST(request, { params }) {
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   } catch (error) {
     console.log("OAuth POST error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: error.message }, { status: error.code === "RECONNECT_NOT_FOUND" ? 404 : 500 });
   }
 }
