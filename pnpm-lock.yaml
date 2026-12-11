@@ -60,7 +60,7 @@ importers:
         specifier: ^16.4.6
         version: 16.4.6(@babel/core@7.29.7)(@types/node@25.9.2)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       node-forge:
-        specifier: ^1.4.3
+        specifier: ^1.4.4
         version: 1.4.4
       node-machine-id:
         specifier: ^1.1.12
@@ -121,8 +121,8 @@ importers:
         specifier: ^4.1.8
         version: 4.1.8(@types/node@25.9.2)(vite@8.0.16(@types/node@25.9.2)(jiti@2.7.0))
       wreq-js:
-        specifier: ^3.2.0
-        version: 3.2.0
+        specifier: ^3.3.0
+        version: 3.3.0
     optionalDependencies:
       '@aws-sdk/credential-providers':
         specifier: ^3.1135.0
@@ -134,8 +134,8 @@ importers:
         specifier: ^12.6.2
         version: 12.10.0
       ws:
-        specifier: ^8.18.0
-        version: 8.22.0
+        specifier: ^8.23.2
+        version: 8.23.2
 
 packages:
 
@@ -1186,60 +1186,60 @@ packages:
   '@vitest/utils@4.1.8':
     resolution: {integrity: sha512-uOJamYALNhfJ6iolExyQM40yIQwDqYnkKtQ5VCiSe17E33H0aQ/u+1GlRuz4LZBk6Mm3sg90G9hEbmEt37C1Zg==}
 
-  '@wreq-js/binding-android-arm64@3.2.0':
-    resolution: {integrity: sha512-PRsy18Z+0fftLeDvFTQwpgdepihRk6oVzdQWt92hEdarI7DexhgDJvvZfDsylMp7GDfsys9sFks8nIAi4n7eKQ==}
+  '@wreq-js/binding-android-arm64@3.3.0':
+    resolution: {integrity: sha512-R5iZe7JVKm2Sx65b5k/+xLYmY6Y57vHPiqEK4r34MVhH/76nHzv8Qi6MgGnFiwXN7PkigYYdGmO/6FwcrxE9fg==}
     engines: {node: '>=20.0.0'}
     cpu: [arm64]
     os: [android]
 
-  '@wreq-js/binding-darwin-arm64@3.2.0':
-    resolution: {integrity: sha512-TGbgqj7YKp6m2p79hyLtTBatKgU8SKEVL5e903KGSeSDKkLbgk8knFoZ2MakhJnlqKZhvLPCNLT7A3AStwIoHQ==}
+  '@wreq-js/binding-darwin-arm64@3.3.0':
+    resolution: {integrity: sha512-c9JL7JCa/W1wBRN6PveysGM2wM4yagjspvyee2Pdb4x/XmZRKprZ4krlw0YWcje4Co4gFULavv8wV2HmIP/4dw==}
     engines: {node: '>=20.0.0'}
     cpu: [arm64]
     os: [darwin]
 
-  '@wreq-js/binding-darwin-x64@3.2.0':
-    resolution: {integrity: sha512-89JkGsik49nUcQR7HfO6M+Na3whkhAQBghVFWn+vGmz32RzTX+HVy6q7wThjN+XGT+xvn9ZQpzTie3B292S50g==}
+  '@wreq-js/binding-darwin-x64@3.3.0':
+    resolution: {integrity: sha512-7OUF/U8GdK2ZbGtwc7CF3cjQGSu/uKZ9K6RwrjQxA8JxEM1r6NQSd4AgFQ7YxoD6JH6ggAvfoUvhtu/+VKspLQ==}
     engines: {node: '>=20.0.0'}
     cpu: [x64]
     os: [darwin]
 
-  '@wreq-js/binding-linux-arm64-gnu@3.2.0':
-    resolution: {integrity: sha512-WXqMK7AtOxMJAdwDpnAdDq0NZqf6wuRucKCQWQSLdSTUyTEuGo2anRkUsZwqvHbLrkWCTXNfl1hAfA+wIk/4kw==}
+  '@wreq-js/binding-linux-arm64-gnu@3.3.0':
+    resolution: {integrity: sha512-Sw0scJ+BknffMB5qUmOu+XNYLkUTcYsdgo/o+Yf9nF+TEMCuTye0A+6CVR9UQ7IXCyy7sM33AZ74ksEOwgf7vw==}
     engines: {node: '>=20.0.0'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@wreq-js/binding-linux-arm64-musl@3.2.0':
-    resolution: {integrity: sha512-YSMWs3BNBCNhWvIAUHWyp2K/L17qxfaRTl+t97ykOIOIKZSduNYZn/Yn3hTNtpbdfrTmNMG9pltEcbixFKS4xQ==}
+  '@wreq-js/binding-linux-arm64-musl@3.3.0':
+    resolution: {integrity: sha512-1YcQzW2EP9/RyBSVSfh+YQQxuwAUC9mLXOz1qaAA5KSleUJAgF8BRwom3hCfCvJ8KYu9cMTjoX7U+4aVFIj8Lg==}
     engines: {node: '>=20.0.0'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@wreq-js/binding-linux-x64-gnu@3.2.0':
-    resolution: {integrity: sha512-6N7C1uc1qieM23rdKR5k07hfS50hVFExVHzLhHiWbmk9NyqBj0xyj2Mh5ThIrvz/or/6Pe79P8D7UWbl4aJTkw==}
+  '@wreq-js/binding-linux-x64-gnu@3.3.0':
+    resolution: {integrity: sha512-mr594ylTJvpOOsB5rw+uBwrXbeTyRU6x+zbDXYJXcGRE61WP06biotamtmJ4sXltQtPifyaYWNNduf2/U6oqtA==}
     engines: {node: '>=20.0.0'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@wreq-js/binding-linux-x64-musl@3.2.0':
-    resolution: {integrity: sha512-0h0xJsmhVlmh+vHs9dYMIp5lpkKGNZrSedkl2Mh9XmR5slBahTcHT7oEEclhV+aNcY3V2Afmmqfil5huL+yDpA==}
+  '@wreq-js/binding-linux-x64-musl@3.3.0':
+    resolution: {integrity: sha512-R0ESeqcwgX4/YSn/BHToDAGYtUintEPW20rfLWGmrUAyDcjznYeKtQ9Bz4rs/MU3FnuCHBFeqe3EOqGtIsSncg==}
     engines: {node: '>=20.0.0'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@wreq-js/binding-win32-arm64-msvc@3.2.0':
-    resolution: {integrity: sha512-6bfaVFfbI61s5YLgQL+43uURk/VuOu7TPlUwY1l0Q9yJdWzD+Jpdokgl5cEiY2a0FEAw8Q4LqPI+XZT3YAMnQA==}
+  '@wreq-js/binding-win32-arm64-msvc@3.3.0':
+    resolution: {integrity: sha512-MYIvx+gY0Mdog+Uba7TxdrCF2sSl6aJO7kqppY61aitJ+EKDivLLogXQqwt8xAulQTyhYkJImDIktr3LuCo28Q==}
     engines: {node: '>=20.0.0'}
     cpu: [arm64]
     os: [win32]
 
-  '@wreq-js/binding-win32-x64-msvc@3.2.0':
-    resolution: {integrity: sha512-w4aktLElPgBXkWC/v9Ti9np6jBjYOzIyqmzgT41V/zuDq/V+V7s/13f9OzcX5hObH2WOpajo0KeljTJ2aRExNQ==}
+  '@wreq-js/binding-win32-x64-msvc@3.3.0':
+    resolution: {integrity: sha512-J4PKjhDDQ4KKSJclAAC1jNjjdEcauHEBpoghxPVrNEJu7VPGNQOfoDLhPOT/PYWL+mgQWYIPgMUkBPJ3oAx88w==}
     engines: {node: '>=20.0.0'}
     cpu: [x64]
     os: [win32]
@@ -3132,12 +3132,12 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  wreq-js@3.2.0:
-    resolution: {integrity: sha512-dawhEbhvd5hxivKZSvv/mAQGO3mwZYESyctOvIIZ/H3DvQJzUM2UoFQsij0fg7hIClQ/GEQgg+2259UcFwhpMQ==}
+  wreq-js@3.3.0:
+    resolution: {integrity: sha512-mC8QPmEXPrW0ARQvT2WJgwrv9ISdOiAT/9KfoWcbFvvKaLWlI7NgrAmkAt3swPwCgVlCjD/O8XmQE+M56nM9jg==}
     engines: {node: '>=20.0.0'}
 
-  ws@8.22.0:
-    resolution: {integrity: sha512-Ydggc987+RO0AnWtZ/7Wq9FtNvcrL1b/RO0ud9mWjUPgDrsAAwQSF51sm2hm1XofbU/4jkpGEsLFsZZxU+1DOg==}
+  ws@8.23.2:
+    resolution: {integrity: sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -4314,31 +4314,31 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.1.0
 
-  '@wreq-js/binding-android-arm64@3.2.0':
+  '@wreq-js/binding-android-arm64@3.3.0':
     optional: true
 
-  '@wreq-js/binding-darwin-arm64@3.2.0':
+  '@wreq-js/binding-darwin-arm64@3.3.0':
     optional: true
 
-  '@wreq-js/binding-darwin-x64@3.2.0':
+  '@wreq-js/binding-darwin-x64@3.3.0':
     optional: true
 
-  '@wreq-js/binding-linux-arm64-gnu@3.2.0':
+  '@wreq-js/binding-linux-arm64-gnu@3.3.0':
     optional: true
 
-  '@wreq-js/binding-linux-arm64-musl@3.2.0':
+  '@wreq-js/binding-linux-arm64-musl@3.3.0':
     optional: true
 
-  '@wreq-js/binding-linux-x64-gnu@3.2.0':
+  '@wreq-js/binding-linux-x64-gnu@3.3.0':
     optional: true
 
-  '@wreq-js/binding-linux-x64-musl@3.2.0':
+  '@wreq-js/binding-linux-x64-musl@3.3.0':
     optional: true
 
-  '@wreq-js/binding-win32-arm64-msvc@3.2.0':
+  '@wreq-js/binding-win32-arm64-msvc@3.3.0':
     optional: true
 
-  '@wreq-js/binding-win32-x64-msvc@3.2.0':
+  '@wreq-js/binding-win32-x64-msvc@3.3.0':
     optional: true
 
   '@xmldom/is-dom-node@1.0.1': {}
@@ -6477,19 +6477,19 @@ snapshots:
   wrappy@1.0.2:
     optional: true
 
-  wreq-js@3.2.0:
+  wreq-js@3.3.0:
     optionalDependencies:
-      '@wreq-js/binding-android-arm64': 3.2.0
-      '@wreq-js/binding-darwin-arm64': 3.2.0
-      '@wreq-js/binding-darwin-x64': 3.2.0
-      '@wreq-js/binding-linux-arm64-gnu': 3.2.0
-      '@wreq-js/binding-linux-arm64-musl': 3.2.0
-      '@wreq-js/binding-linux-x64-gnu': 3.2.0
-      '@wreq-js/binding-linux-x64-musl': 3.2.0
-      '@wreq-js/binding-win32-arm64-msvc': 3.2.0
-      '@wreq-js/binding-win32-x64-msvc': 3.2.0
+      '@wreq-js/binding-android-arm64': 3.3.0
+      '@wreq-js/binding-darwin-arm64': 3.3.0
+      '@wreq-js/binding-darwin-x64': 3.3.0
+      '@wreq-js/binding-linux-arm64-gnu': 3.3.0
+      '@wreq-js/binding-linux-arm64-musl': 3.3.0
+      '@wreq-js/binding-linux-x64-gnu': 3.3.0
+      '@wreq-js/binding-linux-x64-musl': 3.3.0
+      '@wreq-js/binding-win32-arm64-msvc': 3.3.0
+      '@wreq-js/binding-win32-x64-msvc': 3.3.0
 
-  ws@8.22.0:
+  ws@8.23.2:
     optional: true
 
   wsl-utils@0.3.1:
