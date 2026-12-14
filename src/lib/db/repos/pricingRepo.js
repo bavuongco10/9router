@@ -1,5 +1,6 @@
 import { getAdapter } from "../driver.js";
 import { parseJson, stringifyJson } from "../helpers/jsonCol.js";
+import { stripModelContextMarker } from "open-sse/utils/modelMarkers.js";
 import { makeKv } from "../helpers/kvStore.js";
 
 const pricingKv = makeKv("pricing");
@@ -51,15 +52,18 @@ export async function getPricing() {
 export async function getPricingForModel(provider, model) {
   if (!model) return null;
   const userPricing = await getUserPricing();
-  if (provider && userPricing[provider]?.[model]) return userPricing[provider][model];
+  const baseModel = stripModelContextMarker(model).model;
+  const override = userPricing[provider]?.[model] ?? userPricing[provider]?.[baseModel];
+  if (override) return override;
   const { getPricingForModel: resolveConst, PROVIDER_PRICING, isFreeModel } = await import("open-sse/providers/pricing.js");
   // A hand-written gateway price and a free namespace stay authoritative; next
   // comes the list price synced daily from models.dev, so a price change upstream
   // needs no code change; the static tables remain the fallback.
-  if (provider && PROVIDER_PRICING[provider]?.[model]) return PROVIDER_PRICING[provider][model];
+  const providerPrice = PROVIDER_PRICING[provider]?.[model] ?? PROVIDER_PRICING[provider]?.[baseModel];
+  if (providerPrice) return providerPrice;
   if (!isFreeModel(model)) {
     const { getCatalogPricing } = await import("open-sse/providers/catalogOverride.js");
-    const synced = getCatalogPricing(provider, model);
+    const synced = getCatalogPricing(provider, baseModel);
     if (synced) return synced;
   }
   return resolveConst(provider, model);

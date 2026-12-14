@@ -1,3 +1,5 @@
+import { stripModelContextMarker } from "../utils/modelMarkers.js";
+
 // Pricing rates for AI models — all rates in $/1M tokens
 //
 // Fallback order (first match wins):
@@ -453,6 +455,10 @@ export function getPricingForModel(provider, model) {
     return PROVIDER_PRICING[provider][model];
   }
 
+  // A context marker is not part of the model ID or a pricing tier.
+  model = stripModelContextMarker(model).model;
+  if (provider && PROVIDER_PRICING[provider]?.[model]) return PROVIDER_PRICING[provider][model];
+
   // 2. Free namespaces bill $0 regardless of the model name behind them.
   if (isFreeModel(model)) return ZERO_PRICING;
 
@@ -493,9 +499,10 @@ export function formatCost(cost) {
  * Calculate cost from tokens and pricing
  * @param {object} tokens
  * @param {object} pricing
+ * @param {string} [model] - model ID for usage conventions
  * @returns {number} cost in dollars
  */
-export function calculateCostFromTokens(tokens, pricing) {
+export function calculateCostFromTokens(tokens, pricing, model) {
   if (!tokens || !pricing) return 0;
 
   let cost = 0;
@@ -517,16 +524,16 @@ export function calculateCostFromTokens(tokens, pricing) {
   cost += nonCachedInput * (rates.input / 1000000);
 
   if (cachedTokens > 0) {
-    cost += cachedTokens * ((rates.cached || rates.input) / 1000000);
+    cost += cachedTokens * ((rates.cached ?? rates.input) / 1000000);
   }
 
   const outputTokens = tokens.completion_tokens || tokens.output_tokens || 0;
-  cost += outputTokens * (rates.output / 1000000);
-
   const reasoningTokens = tokens.reasoning_tokens || 0;
-  if (reasoningTokens > 0) {
-    cost += reasoningTokens * ((rates.reasoning || rates.output) / 1000000);
-  }
+  // GPT reports reasoning as a subset of completion, unlike Gemini thoughts.
+  const reasoningIncluded = /(?:^|\/)gpt-/i.test(model ?? "");
+  const billedReasoning = reasoningIncluded ? Math.min(outputTokens, reasoningTokens) : reasoningTokens;
+  cost += (outputTokens - (reasoningIncluded ? billedReasoning : 0)) * (rates.output / 1000000);
+  cost += billedReasoning * ((rates.reasoning ?? rates.output) / 1000000);
 
   if (cacheCreationTokens > 0) {
     // Anthropic bills 1-hour cache writes at 2x base input; cache_creation holds

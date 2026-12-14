@@ -159,7 +159,7 @@ async function calculateCost(provider, model, tokens) {
     // copies drifting apart — see open-sse/providers/pricing.js for the
     // cache-inclusive prompt_tokens convention this assumes).
     const { calculateCostFromTokens } = await import("open-sse/providers/pricing.js");
-    return calculateCostFromTokens(tokens, pricing);
+    return calculateCostFromTokens(tokens, pricing, model);
   } catch (e) {
     console.error("Error calculating cost:", e);
     return 0;
