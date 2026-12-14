@@ -699,11 +699,9 @@ export async function getUsageStats(period = "all") {
   return stats;
 }
 
-// Per-account, per-day, per-model token buckets for the Quota Tracker mini
-// charts (stacked-by-model). The daily summary collapses models within an
-// account, so this reads usageHistory directly. Returns:
-//   { grouped, filterBy:"accountModel", groups: { <connId>: { models, data } } }
-// where data[i] = { label, "<model> (<provider>)": tokens, ... }.
+// Per-account, per-day token and estimated USD buckets by model for the
+// Quota Tracker. The daily summary collapses models within an account, so
+// read usageHistory directly. Each group has models, data and costData.
 export async function getAccountModelChartData(period = "7d") {
   const db = await getAdapter();
   const now = Date.now();
@@ -727,31 +725,29 @@ export async function getAccountModelChartData(period = "7d") {
   }
 
   const rows = db.all(
-    `SELECT timestamp, promptTokens, completionTokens, connectionId, model, provider FROM usageHistory WHERE timestamp >= ? AND connectionId IS NOT NULL`,
+    `SELECT timestamp, promptTokens, completionTokens, cost, connectionId, model, provider FROM usageHistory WHERE timestamp >= ? AND connectionId IS NOT NULL`,
     [new Date(startTime).toISOString()]
   );
 
-  const groups = {}; // connId -> { models:Set, buckets:[{label, [modelKey]:tokens}] }
+  const groups = Object.create(null);
   for (const r of rows) {
     const idx = Math.min(Math.floor((new Date(r.timestamp).getTime() - startTime) / bucketMs), bucketCount - 1);
     if (idx < 0) continue;
     const connId = r.connectionId;
-    const modelKey = r.provider ? `${r.model} (${r.provider})` : (r.model || "unknown");
+    const modelKey = `${r.model || "unknown"} (${r.provider || "unknown"})`;
     if (!groups[connId]) {
-      groups[connId] = {
-        models: new Set(),
-        buckets: Array.from({ length: bucketCount }, (_, i) => ({ label: labelFn(i) })),
-      };
+      const data = Array.from({ length: bucketCount }, (_, i) => ({ label: labelFn(i) }));
+      groups[connId] = { models: new Set(), data, costData: data.map(({ label }) => ({ label })) };
     }
-    groups[connId].models.add(modelKey);
-    const b = groups[connId].buckets[idx];
+    const group = groups[connId];
+    group.models.add(modelKey);
+    const b = group.data[idx];
+    const c = group.costData[idx];
     b[modelKey] = (b[modelKey] || 0) + (r.promptTokens || 0) + (r.completionTokens || 0);
+    c[modelKey] = (c[modelKey] || 0) + (r.cost || 0);
   }
 
-  const out = {};
-  for (const [connId, g] of Object.entries(groups)) {
-    out[connId] = { models: [...g.models], data: g.buckets };
-  }
+  const out = Object.fromEntries(Object.entries(groups).map(([id, g]) => [id, { ...g, models: [...g.models] }]));
   return { grouped: true, filterBy: "accountModel", groups: out };
 }
 

@@ -172,6 +172,7 @@ export default function ProviderLimits() {
   const [scheduleConnection, setScheduleConnection] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [weeklyUsage, setWeeklyUsage] = useState({});
+  const [usageMetric, setUsageMetric] = useState("tokens");
   const [hasHydratedAutoRefresh, setHasHydratedAutoRefresh] = useState(false);
   const [refreshingAll, setRefreshingAll] = useState(false);
   const [countdown, setCountdown] = useState(60);
@@ -554,7 +555,7 @@ export default function ProviderLimits() {
     };
   }, []);
 
-  // Weekly (7-day) per-account token usage, broken down by model, for the
+  // Weekly (7-day) per-account tokens and estimated costs by model for the
   // per-tile stacked mini charts. Refetch in step with quota refreshes.
   useEffect(() => {
     let cancelled = false;
@@ -1073,6 +1074,16 @@ export default function ProviderLimits() {
             <span className="hidden sm:inline">Expiring first</span>
           </button>
 
+          <select
+            value={usageMetric}
+            onChange={(event) => setUsageMetric(event.target.value)}
+            className="h-9 rounded-full px-3 text-xs text-text-primary lg-inset"
+            aria-label="Weekly usage chart metric"
+          >
+            <option value="tokens">Usage: Tokens</option>
+            <option value="cost">Usage: Est. cost (USD)</option>
+          </select>
+
           {/* Bulk: disable depleted */}
           <button
             type="button"
@@ -1493,7 +1504,7 @@ export default function ProviderLimits() {
                   </div>
                 )}
                 <div className="mt-auto">
-                  <AccountUsageMiniChart data={weeklyUsage[conn.id]} />
+                  <AccountUsageMiniChart data={weeklyUsage[conn.id]} metric={usageMetric} />
                 </div>
               </div>
             </Card>
